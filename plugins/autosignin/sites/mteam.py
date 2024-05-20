@@ -4,7 +4,6 @@ from urllib.parse import urljoin
 from ruamel.yaml import CommentedMap
 
 from app.core.config import settings
-from app.log import logger
 from app.plugins.autosignin.sites import _ISiteSigninHandler
 from app.utils.http import RequestUtils
 
@@ -31,41 +30,29 @@ class MTorrent(_ISiteSigninHandler):
         :param site_info: 站点信息，含有站点Url、站点Cookie、UA等信息
         :return: 签到结果信息
         """
-        site = site_info.get("name")
-        site_cookie = site_info.get("cookie")
-        ua = site_info.get("ua")
-        proxy = site_info.get("proxy")
-        render = site_info.get("render")
-        url = site_info.get("url")
-        token = site_info.get("token")
-        if render:
-            # 获取页面html
-            html_text = self.get_page_source(url=url,
-                                             cookie=site_cookie,
-                                             ua=ua,
-                                             proxy=proxy,
-                                             render=render)
-            if not html_text:
-                logger.error(f"{site} 模拟登录失败，请检查站点连通性")
-                return False, '模拟登录失败，请检查站点连通性'
-            if "登 錄" in html_text:
-                logger.error(f"{site} 模拟登录失败，Cookie已失效")
-                return False, '模拟登录失败，Cookie已失效'
-            return True, '模拟登录成功'
+        headers = {
+            "Content-Type": "application/json",
+            "User-Agent": site_info.get("ua"),
+            "Accept": "application/json, text/plain, */*",
+            "Authorization": site_info.get("token")
+        }
+        # 更新最后访问时间
+        res = RequestUtils(headers=headers,
+                           timeout=60,
+                           proxies=settings.PROXY if site_info.get("proxy") else None,
+                           referer=f"{site_info.get('url')}index"
+                           ).post_res(url=urljoin(site_info.get('url'), "api/member/updateLastBrowse"))
+        if res:
+            return True, "模拟登录成功"
+        elif res is not None:
+            return False, f"模拟登录失败，状态码：{res.status_code}"
         else:
-            headers = {
-                "Content-Type": "application/json",
-                "User-Agent": ua,
-                "Accept": "application/json, text/plain, */*",
-                "Authorization": token
-            }
-            res = RequestUtils(headers=headers,
-                               timeout=60,
-                               proxies=settings.PROXY if proxy else None
-                               ).post_res(url=urljoin(url, "api/member/updateLastBrowse"))
-            if res:
-                logger.info(f'【{site}】模拟登录成功')
-                return True, f'模拟登录成功'
-            else:
-                logger.error(f"{site} 模拟登录失败，{res.status_code if res else '网络错误'}")
-                return False, f"模拟登录失败，{res.status_code if res else '网络错误'}"
+            return False, "模拟登录失败，无法打开网站"
+
+    def login(self, site_info: CommentedMap) -> Tuple[bool, str]:
+        """
+        执行登录操作
+        :param site_info: 站点信息，含有站点Url、站点Cookie、UA等信息
+        :return: 登录结果信息
+        """
+        return self.signin(site_info)
