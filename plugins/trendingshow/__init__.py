@@ -197,7 +197,7 @@ class TrendingShow(_PluginBase):
                                         {
                                             'component': 'VCardText',
                                             'props': {
-                                                'class': 'w-full flex flex-col flex-wrap justify-end align-left text-white absolute bottom-0 cursor-pointer pa-4',
+                                                'class': 'w-full flex flex-col flex-wrap justify-end align-left text-white absolute bottom-0 pa-4',
                                             },
                                             'content': [
                                                 {
