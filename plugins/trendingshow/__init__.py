@@ -10,7 +10,7 @@ class TrendingShow(_PluginBase):
     # 插件描述
     plugin_desc = "在仪表板中显示流行趋势海报轮播图。"
     # 插件图标
-    plugin_icon = "Dsphoto_A.png"
+    plugin_icon = "TrendingShow.jpg"
     # 插件版本
     plugin_version = "1.0"
     # 插件作者
@@ -183,7 +183,7 @@ class TrendingShow(_PluginBase):
                                 'show-arrows': 'hover',
                                 'hide-delimiters': True,
                                 'cycle': True,
-                                'interval': 5000,
+                                'interval': 10000,
                                 'height': height
                             },
                             'content': [
@@ -197,7 +197,7 @@ class TrendingShow(_PluginBase):
                                         {
                                             'component': 'VCardText',
                                             'props': {
-                                                'class': 'w-full flex flex-col flex-wrap justify-end align-left text-white absolute bottom-0 cursor-pointer pa-4',
+                                                'class': 'w-full flex flex-col flex-wrap justify-end align-left text-white absolute bottom-0 pa-4',
                                             },
                                             'content': [
                                                 {
